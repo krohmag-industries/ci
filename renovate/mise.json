@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "mise tools and mise itself: one PR per repo per week, so a tool pinned in several repos moves in all of them the same week. Extend with local>krohmag-industries/ci//renovate/mise; a repo's own packageRules come after it and win (README, \"Shared Renovate presets\")."
+  ],
+  "packageRules": [
+    {
+      "description": "Every tool in a mise config (.mise.toml, mise.toml, .mise.<env>.toml): one weekly batch, Mondays before 5am in the repo's timezone. Security-fix PRs ignore the schedule; majors still get their own PR (separateMajorMinor). A release is 3 days old before it is offered, as every repo sets; one with no timestamp is not held back (timestamp-optional). A repo's own major rule (14 days) still wins",
+      "matchManagers": [
+        "mise"
+      ],
+      "groupName": "mise tools",
+      "schedule": [
+        "* 0-4 * * 1"
+      ],
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "mise itself (MISE_VERSION with a '# renovate:' comment in workflows) releases almost daily: same weekly batch and release age as the tools",
+      "matchDepNames": [
+        "jdx/mise"
+      ],
+      "groupName": "mise tools",
+      "schedule": [
+        "* 0-4 * * 1"
+      ],
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
+  ]
+}

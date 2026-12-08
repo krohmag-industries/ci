@@ -114,3 +114,19 @@ the review: it moves the signing identity's SHA, so for `sign-image` also check 
   Commit it signed and push to the PR's branch (Renovate then leaves the branch alone). `scripts/check-mise-locks` is the gate
   and is not relaxed for a bump: a lock that fails it is regenerated, not the check edited. The dashboard keeps a pending
   bump listed, so a stale cosign or syft stays visible.
+
+## Shared Renovate presets
+
+`renovate/` holds presets the org's repos extend, so a rule that every repo needs lives in one place. This repo is public,
+which is what lets the hosted Renovate app read them from the private repos.
+
+- **`renovate/mise.json`**: every tool in a mise config, and mise itself, goes into one weekly PR per repo ("mise tools",
+  Mondays before 5am in the repo's `timezone`), instead of a PR per tool. A tool pinned in several repos then moves in all
+  of them the same week. A release waits 3 days first (`minimumReleaseAge`, `timestamp-optional`, what every repo sets at
+  the top level), set in the preset's rules so it covers only mise deps; a repo's own major rule (14 days) still wins. Extend it with `"local>krohmag-industries/ci//renovate/mise"` and drop the repo's own `jdx/mise`
+  rule. A repo's own `packageRules` are applied after the preset and win, so a tool that must move with something else
+  (kroh-lab's promtool with Prometheus, this repo's `.mise.sign.toml` tools) keeps its own `groupName` there; a rule that
+  should leave the batch entirely sets `"groupName": null`.
+
+The preset is read from `main` at each Renovate run, not from a release: a merged change reaches every repo that extends
+it on its next run, without a caller PR. Review a change here as a change to every repo's Renovate.
