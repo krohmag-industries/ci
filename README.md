@@ -122,7 +122,8 @@ which is what lets the hosted Renovate app read them from the private repos.
 
 - **`renovate/mise.json`**: every tool in a mise config, and mise itself, goes into one weekly PR per repo ("mise tools",
   Mondays before 5am in the repo's `timezone`), instead of a PR per tool. A tool pinned in several repos then moves in all
-  of them the same week. Extend it with `"local>krohmag-industries/ci//renovate/mise"` and drop the repo's own `jdx/mise`
+  of them the same week. A release waits 3 days first (`minimumReleaseAge`, `timestamp-optional`, what every repo sets at
+  the top level), set in the preset's rules so it covers only mise deps; a repo's own major rule (14 days) still wins. Extend it with `"local>krohmag-industries/ci//renovate/mise"` and drop the repo's own `jdx/mise`
   rule. A repo's own `packageRules` are applied after the preset and win, so a tool that must move with something else
   (kroh-lab's promtool with Prometheus, this repo's `.mise.sign.toml` tools) keeps its own `groupName` there; a rule that
   should leave the batch entirely sets `"groupName": null`.
